@@ -15,6 +15,8 @@ std::optional<Lu> Lu::factorize(BandMatrix<double>&& a) {
 
     auto& ab = a.band(); // Direct band access [col, diag]
 
+    auto ඞ = "красный";
+
     for (size_t k = 0; k < n - 1; ++k) {
         double a_kk = ab[k, hw];
         if (std::abs(a_kk) < eps)

@@ -1,24 +1,25 @@
-#include "core/matrix/banded.hpp"
-#include "core/factorization/lu.hpp"
-#include <cstddef>
-#include <print>
-#include <vector>
+#include "fem/problem.hpp"
+#include "fem/solver.hpp"
+
 
 int main() {
-    auto matrix = BandMatrix<double>::from_band<4, 1>(
-        0, 6, 10,
-        3, 11, 10,
-        3, 11, 10,
-        3, 11, 0
-    );
-    auto lu = Lu::factorize(std::move(matrix));
-    std::vector<double> rhs{12, 41, 65, 74};
-    std::vector<double> x(4, 0.0);
+    ParabolicProblem problem {
+        .mesh = {
+            {0.0, 0.5, 1.0},
+            &basis::P2_LAGRANGE_1D,
+            DirichletCondition {.value = [](double t) { return 0.0; }},
+            DirichletCondition {.value = [](double t) { return 1.0; }}
+        },
+        .time_points = {0.0, 1.0, 2.0},
+        .initial_solution = [] (double x) { return x; },
+        .lambda = WrapFromGlobal{[] (double x, double t) { return 1.0 / x; }},
+        .sigma = WrapFromSolution{[] (double u, double t) { return 1.0 / u; }},
+        .source = WrapFromGlobal{[] (double x, double t) { return 1.0 / x; }}
+    };
 
-    lu->solve(rhs.data(), x.data());
+    for (auto solver = ParabolicSolver { problem, SolverParams{} }; solver.calc_next();) {
+        auto q = solver.current();
+        auto t = solver.current_time();
 
-    for (auto xi : x)
-        std::print("{}\t", xi);
-
-    return 0;
+    }
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cassert>
 #include <concepts>
 #include <csetjmp>
@@ -83,4 +84,34 @@ public:
 
     const T* raw_data() const { return _band.raw_data(); }
     T* raw_data() { return _band.raw_data(); }
+
+    // Operations:
+    void fill(const T& value) {
+        _band.fill(value);
+    }
 };
+
+
+template <class T>
+void fill_row(const BandMatrix<T>& a, size_t i, const T& value) {
+    size_t j_min = a.min_col(i);
+    size_t j_max = a.max_col(i);
+    for (size_t j = j_min; j <= j_max; ++j)
+        a[i, j] = value;
+}
+
+
+template <class T>
+void mul(const BandMatrix<T>& a, const T* x, T* out_ax) {
+    const size_t n = a.rows();
+    const size_t m = a.cols();
+
+    for (size_t j = 0; j < a.cols(); ++j) {
+        size_t i_min = a.min_row(j);
+        size_t i_max = a.max_row(j);
+        auto* a_ij = &a[i_min, j]; 
+        for (size_t i = a.min_row(j); i <= i_max; ++i, ++a_ij) {
+            out_ax[i] += *a_ij * x[j];
+        }
+    }
+}

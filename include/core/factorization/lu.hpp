@@ -24,4 +24,16 @@ public:
         mul_l_inv(rhs, out_x);
         mul_u_inv(out_x, out_x); // Inplace compatible
     }
+
+    inline void release(BandMatrix<double>& storage) {
+        storage = std::move(_lu);
+    }
+
+    inline static bool solve(BandMatrix<double>& matrix, const double* rhs, double* out_x) {
+        auto lu = Lu::factorize(std::move(matrix));
+        if (lu.has_value()) return false;
+        lu->solve(rhs, out_x);
+        lu->release(matrix);
+        return true;
+    }
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cassert>
 #include <concepts>
 #include <cstddef>
@@ -44,4 +45,9 @@ public:
 
     const T* raw_data() const { return _data.data(); }
     T* raw_data() { return _data.data(); }
+
+    // Operations:
+    void fill(const T& value) {
+        std::ranges::fill(_data, value);
+    }
 };
